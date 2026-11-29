@@ -252,18 +252,59 @@ class Zombie(Enemy):
         self.__vel_y += config.GRAVITY
 
 
-class Bat(Enemy):
+class FlyingEnemy(Enemy):
+
+    def __init__(self, x: int, y: int, image: str, aggro_distance: int) -> None:
+        super().__init__(x, y, image, aggro_distance)
+        self._speed = 10
+        self._angle = 0
+
+    def _move(self, tiles) -> None:
+
+        initial_x = self.rect.x + self._speed * math.cos(self._angle)
+        initial_y = self.rect.y + self._speed * math.sin(self._angle)
+
+        for i in range(1, self._speed + 1):
+
+            self.rect.x = int(initial_x + i * math.cos(self._angle))
+            self.rect.y = int(initial_y + i * math.sin(self._angle))
+
+            self._detect_collisions(tiles)
+
+
+    def _detect_collisions(self, tiles) -> None:
+        return
+
+
+class Bat(FlyingEnemy):
 
     def __init__(self, x: int, y: int, image: str = "assets/entities/bat.png", aggro_distance = config.TILE_SIZE * 20) -> None:
         super().__init__(x, y, image, aggro_distance)
-        self.__speed = 1
-        self.__angle = 0
+        self._speed = 1
+        self._angle = 0
 
-    def __move(self) -> None:
         
+    def _detect_collisions(self, tiles):
 
+        for tile in tiles:
+
+            if self.rect.colliderect(tile):
+
+                if self.rect.left < tile.right:
+                    self.rect.left = tile.right 
+
+                else:
+                    self.rect.right = tile.left  
+
+                if self.rect.bottom < tile.top:
+                    self.rect.bottom = tile.top 
+
+                else:
+                    self.rect.top = tile.bottom
+
+                return
     
 
 
-class Worm(Enemy):
+class Ghost(FlyingEnemy):
     pass
