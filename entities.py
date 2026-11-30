@@ -143,7 +143,7 @@ class Enemy(Entity):
         self._aggro_distance = aggro_distance
 
 
-    def within_range(self, player_rect) -> bool:
+    def _within_range(self, player_rect) -> bool:
 
         if (self.rect.x - player_rect.x) ** 2 + (self.rect.y - player_rect.y) ** 2 > self.__aggro_distance ** 2:
             return False 
@@ -152,10 +152,10 @@ class Enemy(Entity):
 
 
     def update(self) -> None:
-        return self.__movement_ai()
+        return self._movement_ai()
 
 
-    def __movement_ai(self) -> None:
+    def _movement_ai(self) -> None:
         """Enemy decides where to move.."""
         return
 
@@ -173,11 +173,11 @@ class Zombie(Enemy):
 
     def update(self, player_rect: pygame.Rect, tiles: list) -> None:
 
-        self.__movement_ai(player_rect, tiles)
+        self._movement_ai(player_rect, tiles)
         self.__vertical_motion(tiles)
 
 
-    def __movement_ai(self, player_rect: pygame.Rect, tiles: list) -> None:
+    def _movement_ai(self, player_rect: pygame.Rect, tiles: list) -> None:
         """Enemy decides where to move."""
 
         player_distance = player_rect.x - self.rect.x
@@ -203,7 +203,6 @@ class Zombie(Enemy):
                 if self.rect.colliderect(rect):
 
                     self.rect.right = rect.left
-
 
 
     def __move_left(self, tiles) -> None:
@@ -254,12 +253,13 @@ class Zombie(Enemy):
 
 class FlyingEnemy(Enemy):
 
-    def __init__(self, x: int, y: int, image: str, aggro_distance: int) -> None:
+    def __init__(self, x: int, y: int, image: str, aggro_distance: int, speed: int) -> None:
         super().__init__(x, y, image, aggro_distance)
-        self._speed = 10
+        self._speed = speed
         self._angle = 0
 
     def _move(self, tiles) -> None:
+        """Moves enemy via small increments in position and stops due to a collision if applicable."""
 
         initial_x = self.rect.x + self._speed * math.cos(self._angle)
         initial_y = self.rect.y + self._speed * math.sin(self._angle)
@@ -272,15 +272,28 @@ class FlyingEnemy(Enemy):
             self._detect_collisions(tiles)
 
 
+    def _turn(self, angle: int) -> None:
+        """Changes the direction in which enemy is facing. Angles are kept between 0 and 2π."""
+
+        self._angle += angle
+
+        if self._angle >= 2 * math.pi:
+            self._angle -= 2 * math.pi
+
+        elif self._angle < 0:
+            self._angle += 2 * math.pi
+
+
+
     def _detect_collisions(self, tiles) -> None:
         return
 
 
 class Bat(FlyingEnemy):
 
-    def __init__(self, x: int, y: int, image: str = "assets/entities/bat.png", aggro_distance = config.TILE_SIZE * 20) -> None:
+    def __init__(self, x: int, y: int, image: str = "assets/entities/bat.png", aggro_distance = config.TILE_SIZE * 20, speed: int = 10) -> None:
         super().__init__(x, y, image, aggro_distance)
-        self._speed = 1
+        self._speed = speed
         self._angle = 0
 
         
@@ -307,4 +320,20 @@ class Bat(FlyingEnemy):
 
 
 class Ghost(FlyingEnemy):
-    pass
+
+    def __init__(self, x: int, y: int, image: str = "assets/entities/bat.png", aggro_distance = config.TILE_SIZE * 20, speed: int = 10) -> None:
+        super().__init__(x, y, image, aggro_distance)
+        self._speed = speed
+        self._angle = 0
+
+
+    def _movement_ai(self, player_rect):
+
+        vector = (player_rect.x - self.rect.x, player_rect.x - self.rect.x)
+
+        desired_angle = math.atan(vector[1] / vector[0])
+
+        if desired_angle > self._angle and :
+            self._turn(0.1)
+
+        
