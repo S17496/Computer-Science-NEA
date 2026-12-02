@@ -151,11 +151,11 @@ class Enemy(Entity):
         return True
 
 
-    def update(self) -> None:
-        return self._movement_ai()
+    def update(self, player_rect, tiles) -> None:
+        return self._movement_ai(player_rect, tiles)
 
 
-    def _movement_ai(self) -> None:
+    def _movement_ai(self, player_rect, tiles) -> None:
         """Enemy decides where to move.."""
         return
 
@@ -253,7 +253,7 @@ class Zombie(Enemy):
 
 class FlyingEnemy(Enemy):
 
-    def __init__(self, x: int, y: int, image: str, aggro_distance: int, speed: int) -> None:
+    def __init__(self, x: int, y: int, image: str, aggro_distance: int, speed: int = 10) -> None:
         super().__init__(x, y, image, aggro_distance)
         self._speed = speed
         self._angle = 0
@@ -321,19 +321,40 @@ class Bat(FlyingEnemy):
 
 class Ghost(FlyingEnemy):
 
-    def __init__(self, x: int, y: int, image: str = "assets/entities/bat.png", aggro_distance = config.TILE_SIZE * 20, speed: int = 10) -> None:
+    def __init__(self, x: int, y: int, image: str = "assets/entities/ghost.png", aggro_distance = config.TILE_SIZE * 20, speed: int = 3) -> None:
         super().__init__(x, y, image, aggro_distance)
         self._speed = speed
         self._angle = 0
 
 
-    def _movement_ai(self, player_rect):
+    def _movement_ai(self, player_rect, tiles):
 
         vector = (player_rect.x - self.rect.x, player_rect.x - self.rect.x)
 
-        desired_angle = math.atan(vector[1] / vector[0])
+        if vector[0] == 0:
+            if vector[1] > 0:
+                desired_angle = math.pi/2
+            else:
+                desired_angle = -math.pi/2
+        else:
+            desired_angle = math.atan(vector[1] / vector[0])
 
-        if desired_angle > self._angle and :
-            self._turn(0.1)
+        if desired_angle > self._angle:
+
+            if desired_angle - self._angle > 180:
+                self._turn(-0.1)
+
+            else:
+                self._turn(0.1)
+
+        else:
+
+            if self._angle - desired_angle > 180:
+                self._turn(0.1)
+
+            else:
+                self._turn(-0.1)
+
+        self._move(tiles)
 
         

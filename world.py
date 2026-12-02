@@ -441,7 +441,7 @@ class World:
             return
 
         if random.randint(1, 50) == 1 and self.__get_or_generate_chunk(chunk_coordinates).is_cavern():
-            self.__enemies.append(entities.Zombie(rect.x, rect.y))
+            self.__enemies.append(entities.Ghost(rect.x, rect.y))
 
 
     def __despawn_enemies(self, rect) -> None:
