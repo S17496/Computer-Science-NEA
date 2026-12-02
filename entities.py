@@ -261,8 +261,8 @@ class FlyingEnemy(Enemy):
     def _move(self, tiles) -> None:
         """Moves enemy via small increments in position and stops due to a collision if applicable."""
 
-        initial_x = self.rect.x + self._speed * math.cos(self._angle)
-        initial_y = self.rect.y + self._speed * math.sin(self._angle)
+        initial_x = self.rect.x
+        initial_y = self.rect.y 
 
         for i in range(1, self._speed + 1):
 
@@ -282,7 +282,6 @@ class FlyingEnemy(Enemy):
 
         elif self._angle < 0:
             self._angle += 2 * math.pi
-
 
 
     def _detect_collisions(self, tiles) -> None:
@@ -321,7 +320,7 @@ class Bat(FlyingEnemy):
 
 class Ghost(FlyingEnemy):
 
-    def __init__(self, x: int, y: int, image: str = "assets/entities/ghost.png", aggro_distance = config.TILE_SIZE * 20, speed: int = 3) -> None:
+    def __init__(self, x: int, y: int, image: str = "assets/entities/ghost.png", aggro_distance = config.TILE_SIZE * 20, speed: int = 6) -> None:
         super().__init__(x, y, image, aggro_distance)
         self._speed = speed
         self._angle = 0
@@ -329,19 +328,13 @@ class Ghost(FlyingEnemy):
 
     def _movement_ai(self, player_rect, tiles):
 
-        vector = (player_rect.x - self.rect.x, player_rect.x - self.rect.x)
+        vector = (player_rect.x - self.rect.x, player_rect.y - self.rect.y)
 
-        if vector[0] == 0:
-            if vector[1] > 0:
-                desired_angle = math.pi/2
-            else:
-                desired_angle = -math.pi/2
-        else:
-            desired_angle = math.atan(vector[1] / vector[0])
+        desired_angle = math.atan2(vector[1], vector[0])
 
         if desired_angle > self._angle:
 
-            if desired_angle - self._angle > 180:
+            if desired_angle - self._angle > math.pi:
                 self._turn(-0.1)
 
             else:
@@ -349,7 +342,7 @@ class Ghost(FlyingEnemy):
 
         else:
 
-            if self._angle - desired_angle > 180:
+            if self._angle - desired_angle > math.pi:
                 self._turn(0.1)
 
             else:
